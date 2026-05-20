@@ -2,3 +2,4 @@
 **/bin/
 **/prisma/client/
 **/dev.db
+football-api-csharp-app/*.log

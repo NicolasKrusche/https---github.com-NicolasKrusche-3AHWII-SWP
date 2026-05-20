@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Matchday Desk</title>
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">OpenLigaDB + TheSportsDB</p>
+        <h1>Matchday Desk</h1>
+        <p class="lede">Spielplan, Tabelle und Formkurve fuer die wichtigsten Ligen.</p>
+      </div>
+      <div class="top-actions">
+        <button class="icon-button" id="refreshButton" type="button" title="Aktualisieren" aria-label="Aktualisieren">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 0 1-13.7 5.6M4 12A8 8 0 0 1 17.7 6.4M18 3v4h-4M6 21v-4h4"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="shell">
+      <section class="toolbar" aria-label="Dashboard Steuerung">
+        <div class="tab-group" role="tablist" aria-label="Quelle">
+          <button class="tab is-active" data-tab="germany" type="button">Deutschland</button>
+          <button class="tab" data-tab="international" type="button">International</button>
+          <button class="tab" data-tab="table" type="button">Tabelle</button>
+          <button class="tab" data-tab="favorites" type="button">Favoriten</button>
+        </div>
+
+        <label class="field">
+          <span>Liga</span>
+          <select id="leagueSelect"></select>
+        </label>
+
+        <label class="field">
+          <span>Saison</span>
+          <select id="seasonSelect">
+            <option value="2025">2025/26</option>
+            <option value="2024">2024/25</option>
+            <option value="2023">2023/24</option>
+          </select>
+        </label>
+
+        <label class="range-field">
+          <span>Spieltag <strong id="matchdayLabel">34</strong></span>
+          <input id="matchdayRange" type="range" min="1" max="34" value="34">
+        </label>
+
+        <label class="field">
+          <span>Status</span>
+          <select id="statusSelect">
+            <option value="all">Alle Spiele</option>
+            <option value="open">Nur offen</option>
+            <option value="finished">Nur beendet</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span>Sortierung</span>
+          <select id="sortSelect">
+            <option value="time">Anstosszeit</option>
+            <option value="league">Liga</option>
+            <option value="goals">Tore</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span>International</span>
+          <select id="internationalView">
+            <option value="upcoming">Naechste Spiele</option>
+            <option value="recent">Letzte Ergebnisse</option>
+          </select>
+        </label>
+
+        <label class="field wide">
+          <span>Suche</span>
+          <input id="searchInput" type="search" placeholder="Team, Stadion, Liga">
+        </label>
+      </section>
+
+      <section class="status-line" id="statusLine" aria-live="polite">Daten werden geladen...</section>
+
+      <section class="fixture-strip" aria-label="Naechste Spiele">
+        <div class="section-head compact">
+          <h2>Naechste Ansetzungen</h2>
+          <span id="fixtureMeta">Live</span>
+        </div>
+        <div class="fixture-list" id="fixtureList"></div>
+      </section>
+
+      <section class="stats" aria-label="Kennzahlen">
+        <article><strong id="statMatches">0</strong><span>Spiele</span></article>
+        <article><strong id="statFinished">0</strong><span>Beendet</span></article>
+        <article><strong id="statOpen">0</strong><span>Offen</span></article>
+        <article><strong id="statLeader">-</strong><span>Tabellenfuehrer</span></article>
+      </section>
+
+      <section class="insights" aria-label="Highlights">
+        <article>
+          <span>Naechster Anstoss</span>
+          <strong id="nextKickoff">-</strong>
+        </article>
+        <article>
+          <span>Torreichstes Spiel</span>
+          <strong id="goalRichMatch">-</strong>
+        </article>
+        <article>
+          <span>Datenquelle</span>
+          <strong id="sourceName">-</strong>
+        </article>
+        <article>
+          <span>Tore pro Spiel</span>
+          <strong id="averageGoals">-</strong>
+        </article>
+        <article>
+          <span>Offensivteam</span>
+          <strong id="topScoringTeam">-</strong>
+        </article>
+      </section>
+
+      <section class="content-split" id="contentSplit">
+        <div class="match-column">
+          <div class="section-head">
+            <h2 id="matchHeading">Spiele</h2>
+            <span id="visibleCount">0 sichtbar</span>
+          </div>
+          <section class="match-grid" id="matchGrid" aria-label="Spiele"></section>
+        </div>
+
+        <aside class="side-panel">
+          <div class="section-head compact">
+            <h2>Tabelle</h2>
+            <span id="tableMeta">Live</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Team</th>
+                  <th>Sp</th>
+                  <th>S-U-N</th>
+                  <th>Pt</th>
+                  <th>TD</th>
+                  <th>Form</th>
+                </tr>
+              </thead>
+              <tbody id="tableBody"></tbody>
+            </table>
+          </div>
+        </aside>
+      </section>
+    </main>
+
+    <dialog id="matchDialog">
+      <form method="dialog" class="dialog-card">
+        <button class="icon-button close" type="submit" aria-label="Schliessen">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+        <div id="dialogContent"></div>
+      </form>
+    </dialog>
+
+    <template id="matchTemplate">
+      <article class="match-card">
+        <button class="favorite" type="button" aria-label="Favorit markieren">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-2.9-5.6 2.9 1.1-6.2L3 9.6l6.2-.9L12 3Z"/></svg>
+        </button>
+        <div class="team-row">
+          <img class="home-badge" alt="">
+          <strong class="home-team"></strong>
+        </div>
+        <div class="score"></div>
+        <div class="team-row away">
+          <strong class="away-team"></strong>
+          <img class="away-badge" alt="">
+        </div>
+        <div class="match-meta">
+          <span class="pill"></span>
+          <span class="kickoff"></span>
+        </div>
+        <div class="venue"></div>
+        <button class="details-button" type="button">Matchblatt</button>
+      </article>
+    </template>
+
+    <script src="/app.js" type="module"></script>
+  </body>
+</html>
